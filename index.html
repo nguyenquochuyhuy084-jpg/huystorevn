@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HUY STORE VN v10 - Shop Acc Roblox, FC Mobile VN &amp; Liên Quân Mobile</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #07050f;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      transform: translateZ(0);
+      background:
+        radial-gradient(circle at 14% 8%, rgba(139, 92, 246, 0.17), transparent 44%),
+        radial-gradient(circle at 86% 14%, rgba(6, 182, 212, 0.13), transparent 46%),
+        radial-gradient(circle at 50% 92%, rgba(168, 85, 247, 0.12), transparent 52%);
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background-color: #0b0816;
+      border-left: 1px solid rgba(139, 92, 246, 0.15);
+      border-right: 1px solid rgba(139, 92, 246, 0.15);
+    }
+
+    .neon-card {
+      background: linear-gradient(165deg, #16102b 0%, #0e0a1d 100%);
+      border: 1px solid rgba(139, 92, 246, 0.24);
+      border-radius: 16px;
+    }
+
+    .neon-subcard {
+      background-color: #090613;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 12px;
+    }
+
+    .neon-input {
+      width: 100%;
+      background-color: #0d0919;
+      color: #f8fafc;
+      border: 1px solid rgba(139, 92, 246, 0.32);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.4;
+      outline: none;
+      transition: border-color 0.14s ease;
+    }
+
+    .neon-input::placeholder { color: #94a3b8; opacity: 1; }
+    .neon-input:focus { border-color: #22d3ee; }
+    select.neon-input option { background-color: #0d0919; color: #f8fafc; }
+
+    .btn-neon-violet {
+      background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+      color: #ffffff;
+      border: 1px solid rgba(196, 181, 253, 0.35);
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-neon-cyan {
+      background: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%);
+      color: #ffffff;
+      border: 1px solid rgba(165, 243, 252, 0.35);
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-neon-emerald {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      border: 1px solid rgba(167, 243, 208, 0.35);
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-neon-amber {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #090613;
+      border: 1px solid rgba(254, 240, 138, 0.45);
+      border-radius: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn-ghost-dark {
+      background-color: #18122e;
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #ambientParticlesLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      overflow: hidden;
+      transform: translateZ(0);
+    }
+
+    #ambientParticlesLayer.effects-off { display: none; }
+
+    .ambient-flake {
+      position: absolute;
+      top: 0;
+      left: var(--x, 50%);
+      font-size: var(--size, 11px);
+      color: var(--color, rgba(226, 232, 240, 0.65));
+      pointer-events: none;
+      animation: ambientDrift var(--dur, 12s) linear var(--delay, 0s) infinite;
+      will-change: transform, opacity;
+    }
+
+    @keyframes ambientDrift {
+      0% { transform: translate3d(0, -24px, 0) rotate(0deg); opacity: 0; }
+      14% { opacity: var(--max-op, 0.68); }
+      86% { opacity: var(--max-op, 0.68); }
+      100% { transform: translate3d(var(--drift, 20px), calc(100dvh + 28px), 0) rotate(var(--spin, 220deg)); opacity: 0; }
+    }
+
+    .media-frame {
+      position: relative;
+      overflow: hidden;
+      background-color: #07050f;
+    }
+
+    .media-asset {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: translateZ(0);
+    }
+
+    .motion-none { animation: none; }
+    .motion-kenburns { animation: motionKenburns 7.5s ease-in-out infinite; }
+    @keyframes motionKenburns {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(-2.5%, -2%, 0) scale(1.1); }
+      100% { transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    .motion-float { animation: motionFloat 3.6s ease-in-out infinite; }
+    @keyframes motionFloat {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1.03); }
+      50% { transform: translate3d(0, -4px, 0) scale(1.05); }
+    }
+
+    .motion-pulse { animation: motionPulse 2.8s ease-in-out infinite; }
+    @keyframes motionPulse {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.94; }
+      50% { transform: translate3d(0, 0, 0) scale(1.045); opacity: 1; }
+    }
+
+    .motion-scan-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.22) 50%, transparent 75%);
+      transform: translate3d(-135%, 0, 0);
+      animation: motionScanSweep 3.4s ease-in-out infinite;
+    }
+
+    @keyframes motionScanSweep {
+      0% { transform: translate3d(-135%, 0, 0); }
+      65%, 100% { transform: translate3d(135%, 0, 0); }
+    }
+
+    .effects-paused .motion-kenburns,
+    .effects-paused .motion-float,
+    .effects-paused .motion-pulse,
+    .effects-paused .motion-scan-overlay,
+    .effects-paused .zalo-float-btn {
+      animation: none !important;
+    }
+
+    .zalo-float-btn {
+      position: fixed;
+      right: 14px;
+      bottom: 78px;
+      z-index: 40;
+      width: 48px;
+      height: 48px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #0284c7 0%, #8b5cf6 100%);
+      border: 2px solid rgba(255, 255, 255, 0.88);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transform: translateZ(0);
+      animation: zaloPulseBeat 2.8s ease-in-out infinite;
+    }
+
+    @keyframes zaloPulseBeat {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(0, -3px, 0) scale(1.05); }
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .modal-backdrop {
+      display: none;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: rgba(4, 2, 12, 0.85);
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.97); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    .pop-in { animation: popIn 0.16s ease-out forwards; }
+  </style>
+</head>
+<body>
+  <div id="ambientParticlesLayer" aria-hidden="true"></div>
+
+  <a
+    id="floatingZaloBtn"
+    href="https://zalo.me/0975898089"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Liên hệ Zalo HUY STORE VN"
+    title="Chat Zalo: 0975898089"
+    class="zalo-float-btn"
+  >
+    <span class="font-black text-[11px] tracking-tight leading-none">Zalo</span>
+  </a>
+
+  <div class="app-shell" id="appShell">
+    <header class="sticky top-0 z-30 bg-[#07050f]/95 border-b border-violet-500/20">
+      <div class="px-3 h-14 flex items-center justify-between gap-2">
+        <button type="button" data-action="nav-tab" data-tab="kho-acc" class="flex items-center gap-2 text-left min-w-0 cursor-pointer">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 via-purple-500 to-cyan-400 flex items-center justify-center text-white text-sm font-black shrink-0">
+            <i class="fa-solid fa-bolt"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-sm font-black text-white tracking-tight truncate">
+              HUY STORE <span class="text-violet-400">VN</span>
+            </div>
+            <div class="text-[10px] text-slate-400 truncate">
+              Roblox • FC Mobile VN • Liên Quân Mobile
+            </div>
+          </div>
+        </button>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            id="toggleEffectsBtn"
+            data-action="toggle-effects"
+            title="Bật/tắt hiệu ứng động"
+            aria-label="Bật/tắt hiệu ứng động"
+            class="w-8 h-8 rounded-xl bg-[#130e26] hover:bg-[#1c1538] border border-violet-500/30 flex items-center justify-center text-xs text-cyan-300 cursor-pointer"
+          >
+            <i id="toggleEffectsIcon" class="fa-solid fa-wand-magic-sparkles"></i>
+          </button>
+
+          <button
+            type="button"
+            id="headerAdminBtn"
+            data-action="open-admin"
+            class="hidden px-2.5 py-1.5 rounded-xl bg-violet-600/30 hover:bg-violet-600/45 border border-violet-400/50 text-violet-100 text-[11px] font-extrabold items-center gap-1 cursor-pointer"
+          >
+            <i class="fa-solid fa-crown text-amber-300"></i>
+            <span>Admin</span>
+            <span id="headerPendingCount" class="hidden px-1.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">0</span>
+          </button>
+
+          <button
+            type="button"
+            id="headerAuthBtn"
+            data-action="header-auth"
+            class="px-2.5 py-1.5 rounded-xl bg-[#130e26] hover:bg-[#1c1538] border border-violet-500/30 flex items-center gap-1.5 text-xs font-bold text-slate-200 cursor-pointer"
+          >
+            <i id="headerUserIcon" class="fa-regular fa-circle-user text-violet-400"></i>
+            <span id="headerUserLabel" class="max-w-[110px] truncate">Đăng nhập</span>
+            <span id="headerBalSep" class="hidden text-slate-600">|</span>
+            <span id="headerBalLabel" class="hidden text-emerald-400 font-extrabold">0đ</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-3 pt-3 pb-24 space-y-3">
+      <!-- TAB 1: KHO ACC -->
+      <section id="tab-kho-acc" class="space-y-3">
+        <div id="khoCategoryPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+        <div class="neon-card p-2.5 space-y-2">
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Tìm mã acc, tên acc, skin, OVR, rank..."
+              class="neon-input pl-8 py-2 text-xs"
+            />
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="priceFilter" class="neon-input py-2 text-xs flex-1">
+              <option value="ALL">Mọi mức giá</option>
+              <option value="UNDER_50K">Dưới 50.000đ</option>
+              <option value="50K_200K">50.000đ - 200.000đ</option>
+              <option value="OVER_200K">Trên 200.000đ</option>
+            </select>
+            <select id="statusFilter" class="neon-input py-2 text-xs w-28">
+              <option value="ALL">Tất cả</option>
+              <option value="AVAILABLE">Còn hàng</option>
+              <option value="SOLD">Đã bán</option>
+            </select>
+            <button type="button" id="khoResetBtn" data-action="reset-kho" title="Đặt lại bộ lọc" class="btn-ghost-dark px-3 py-2 text-xs shrink-0">
+              <i class="fa-solid fa-rotate-left"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] text-slate-400 px-0.5">
+          <span id="khoSummaryText">Hiển thị 0 acc</span>
+          <span class="text-cyan-400 font-bold"><i class="fa-solid fa-bolt mr-1"></i>Giao acc tức thì</span>
+        </div>
+
+        <div id="khoGrid" class="grid grid-cols-2 gap-2.5"></div>
+        <div id="khoPagination" class="flex items-center justify-center gap-1.5 pt-1"></div>
+      </section>
+
+      <!-- TAB 2: TÚI MÙ -->
+      <section id="tab-tui-mu" class="hidden space-y-3">
+        <div class="neon-card p-3 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-black text-white flex items-center gap-1.5">
+              <i class="fa-solid fa-gift text-amber-400"></i> Túi Mù Nhân Phẩm
+            </h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">Mở túi mù để nhận ngay 1 tài khoản &amp; mật khẩu ngẫu nhiên.</p>
+          </div>
+          <span class="px-2 py-1 rounded-lg bg-violet-500/20 border border-violet-400/35 text-violet-200 text-[10px] font-extrabold shrink-0">
+            Rút Ngẫu Nhiên
+          </span>
+        </div>
+
+        <div id="tuiMuCategoryPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+        <div class="neon-subcard p-2.5 space-y-1.5">
+          <label for="tuiMuVoucherInput" class="block text-[11px] font-bold text-amber-300">
+            <i class="fa-solid fa-ticket mr-1"></i>Mã giảm giá khi mở Túi Mù (tùy chọn)
+          </label>
+          <input type="text" id="tuiMuVoucherInput" placeholder="Nhập mã giảm giá (VD: HUY1108)..." class="neon-input py-1.5 text-xs uppercase" />
+        </div>
+
+        <div id="tuiMuGrid" class="space-y-2.5"></div>
+      </section>
+
+      <!-- TAB 3: VÒNG QUAY -->
+      <section id="tab-vong-quay" class="hidden space-y-3">
+        <div class="neon-card p-3.5 flex flex-col items-center space-y-3">
+          <div class="w-full flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-black text-white flex items-center gap-1.5">
+                <i class="fa-solid fa-dharmachakra text-violet-400"></i> Vòng Quay May Mắn
+              </h2>
+              <p class="text-[11px] text-slate-400">Quay thưởng nhận tiền mặt, lượt quay hoặc acc quà tặng.</p>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] text-slate-400">Lượt quay</div>
+              <div id="wheelSpinsBadge" class="text-sm font-black text-cyan-400">0 lượt</div>
+            </div>
+          </div>
+
+          <div class="relative w-[276px] h-[276px] flex items-center justify-center my-0.5">
+            <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+              <div class="w-0 h-0 border-l-[11px] border-l-transparent border-r-[11px] border-r-transparent border-t-[22px] border-t-amber-400"></div>
+            </div>
+            <div class="w-full h-full rounded-full p-1.5 bg-gradient-to-tr from-violet-600/60 via-purple-500/45 to-cyan-400/50">
+              <canvas id="wheelCanvas" width="264" height="264" class="w-full h-full rounded-full block bg-[#07050f]"></canvas>
+            </div>
+            <button type="button" data-action="spin-wheel" class="w-12 h-12 rounded-full bg-[#07050f] border-2 border-violet-400 flex items-center justify-center text-white font-black text-[10px] z-10 cursor-pointer">
+              QUAY
+            </button>
+          </div>
+
+          <button type="button" id="wheelSpinActionBtn" data-action="spin-wheel" class="w-full py-3 btn-neon-violet text-xs uppercase tracking-wider">
+            <i class="fa-solid fa-play mr-1.5"></i><span id="wheelSpinActionLabel">Quay Ngay</span>
+          </button>
+
+          <div id="wheelStatusBanner" class="w-full neon-subcard px-3 py-2 text-center text-xs text-slate-300">
+            Nhấn <strong class="text-violet-300">Quay Ngay</strong> để thử vận may cùng HUY STORE VN.
+          </div>
+
+          <div class="w-full space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] px-0.5">
+              <span class="font-bold text-slate-300">Phần Quà Trên Vòng Quay</span>
+              <span class="text-slate-400 text-[10px]">Nhận thưởng tự động</span>
+            </div>
+            <div id="wheelPrizeLegend" class="grid grid-cols-2 gap-1.5 text-[11px]"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: TÀI KHOẢN -->
+      <section id="tab-tai-khoan" class="hidden space-y-3">
+        <div id="accountGuestCard" class="neon-card p-4 space-y-3 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-violet-600/20 border border-violet-400/35 text-violet-300 flex items-center justify-center text-xl mx-auto">
+            <i class="fa-solid fa-user-lock"></i>
+          </div>
+          <div class="space-y-1">
+            <h2 class="text-sm font-black text-white">Chưa Đăng Nhập Tài Khoản</h2>
+            <p class="text-xs text-slate-400">Đăng nhập hoặc đăng ký để nạp tiền, đặt mã bảo mật 4–8 số, áp voucher và lưu acc đã mua.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" data-action="open-auth" data-auth-mode="login" class="py-2.5 btn-neon-violet text-xs">
+              <i class="fa-solid fa-right-to-bracket mr-1"></i>Đăng Nhập
+            </button>
+            <button type="button" data-action="open-auth" data-auth-mode="register" class="py-2.5 btn-neon-cyan text-xs">
+              <i class="fa-solid fa-user-plus mr-1"></i>Đăng Ký
+            </button>
+          </div>
+        </div>
+
+        <div id="accountUserCard" class="hidden space-y-3">
+          <div class="neon-card p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-cyan-500 flex items-center justify-center text-white font-black shrink-0">
+                  <i class="fa-solid fa-gamepad"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span id="profileNameText" class="text-sm font-black text-white truncate">user</span>
+                    <span id="profileRoleTag" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-800 text-slate-300">Thành viên</span>
+                  </div>
+                  <div id="profileContactLine" class="text-[11px] text-slate-400 truncate">Thành viên HUY STORE VN</div>
+                </div>
+              </div>
+              <button type="button" data-action="logout" class="btn-ghost-dark px-2.5 py-1.5 text-xs text-rose-400 border-rose-500/30 shrink-0">
+                <i class="fa-solid fa-right-from-bracket mr-1"></i>Đăng xuất
+              </button>
+         
